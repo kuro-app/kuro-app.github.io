@@ -4,28 +4,97 @@
 <meta charset="utf-8">
 <meta name="google" content="notranslate">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Kuro</title>
+<title>Kuro — Shine in the dark</title>
+<meta name="description" content="Kuro is an AI assistant that chats, remembers, searches the web, draws, and builds real software for you.">
 <style>
-body{background:#000;color:#fff;font-family:-apple-system,"Segoe UI",Roboto,"Noto Sans",sans-serif;margin:0;display:flex;min-height:100vh;align-items:center;justify-content:center;text-align:center}
-.star{font-size:64px;line-height:1}
-h1{font-size:34px;margin:14px 0 6px;font-weight:600;letter-spacing:2px}
-p.tag{color:#aaa;margin:0 0 34px}
-nav a{color:#fff;text-decoration:none;border:1px solid #444;border-radius:999px;padding:9px 20px;margin:0 6px;font-size:14px}
-nav a:hover{border-color:#fff}
-footer{position:fixed;bottom:18px;left:0;right:0;color:#555;font-size:12px}
+*{box-sizing:border-box}
+body{background:#000;color:#fff;font-family:-apple-system,"Segoe UI",Roboto,"Noto Sans",sans-serif;margin:0;line-height:1.6}
+a{color:#fff}
+.wrap{max-width:880px;margin:0 auto;padding:0 20px}
+header{padding:84px 0 30px;text-align:center}
+.star{font-size:72px;line-height:1}
+h1{font-size:42px;margin:16px 0 4px;font-weight:600;letter-spacing:3px}
+.tag{color:#aaa;margin:0 0 32px;font-size:17px}
+.btn{display:inline-block;background:#fff;color:#000;font-weight:600;text-decoration:none;border-radius:999px;padding:14px 42px;font-size:16px}
+.btn:hover{background:#ddd}
+.meta{color:#666;font-size:13px;margin-top:14px}
+section{padding:44px 0 6px}
+h2{font-size:24px;text-align:center;margin:0 0 8px;font-weight:600}
+.sub{color:#999;text-align:center;margin:0 auto 30px;max-width:560px;font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.card{border:1px solid #262626;border-radius:16px;padding:20px 18px;background:#0a0a0a}
+.card h3{margin:0 0 6px;font-size:16px}
+.card p{margin:0;color:#aaa;font-size:14px}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;counter-reset:step}
+.step{border:1px solid #262626;border-radius:16px;padding:20px 18px;background:#0a0a0a}
+.step b{display:block;font-size:15px;margin-bottom:6px}
+.step p{margin:0;color:#aaa;font-size:14px}
+.faq{max-width:680px;margin:0 auto}
+.faq details{border-bottom:1px solid #222;padding:14px 2px}
+.faq summary{cursor:pointer;font-size:15px}
+.faq p{color:#aaa;font-size:14px;margin:8px 0 2px}
+.center{text-align:center}
+footer{border-top:1px solid #1c1c1c;margin-top:56px;padding:26px 0 40px;text-align:center;color:#666;font-size:13px}
+footer nav{margin-bottom:12px}
+footer nav a{color:#ccc;text-decoration:none;border:1px solid #333;border-radius:999px;padding:8px 18px;margin:0 5px;font-size:13px}
+footer nav a:hover{border-color:#fff}
 </style>
 </head>
 <body>
-<main>
+<header class="wrap">
 <div class="star">✦</div>
 <h1 translate="no">Kuro</h1>
 <p class="tag" translate="no">Shine in the dark.</p>
-<p style="margin:0 0 26px"><a href="Kuro.apk" download style="display:inline-block;background:#fff;color:#000;font-weight:600;text-decoration:none;border-radius:999px;padding:13px 38px;font-size:16px">Download Kuro for Android</a></p>
+<a class="btn" href="Kuro.apk" download>Download Kuro for Android</a>
+<p class="meta">Android 7.0 or later · Free to install · Pay only for what you use</p>
+</header>
+
+<section class="wrap">
+<h2>More than a chat</h2>
+<p class="sub">Kuro talks like a person — and when you ask it to make something, it rolls up its sleeves and builds it.</p>
+<div class="grid">
+<div class="card"><h3>One assistant, many minds</h3><p>Behind the single Kuro name, each request is routed to the model that fits it best — casual chat, hard reasoning, coding, writing — and steps up to a stronger one when needed.</p></div>
+<div class="card"><h3>It builds real software</h3><p>Ask for a tool or an app and Kuro plans, writes the code, checks its own work, and hands you an installable result — with every step shown live while it works.</p></div>
+<div class="card"><h3>Remembers you</h3><p>Long-term memory across conversations, so Kuro keeps context about what you told it — and forgets on request.</p></div>
+<div class="card"><h3>Searches the live web</h3><p>Fresh facts come with sources, not guesses. Kuro can also read images and documents you send, and answer from your own knowledge base — even a whole book.</p></div>
+<div class="card"><h3>Creates, too</h3><p>Draws pictures, edits images, generates short videos, reads replies aloud, and produces finished documents you can download.</p></div>
+<div class="card"><h3>Grows with extension codes</h3><p>Import personas, custom models, themes, mini-games, courses and more with simple codes — 30 kinds, all sandboxed to your own account.</p></div>
+</div>
+</section>
+
+<section class="wrap">
+<h2>How it works</h2>
+<p class="sub">Three steps, no subscription.</p>
+<div class="steps">
+<div class="step"><b>1. Sign in with email</b><p>Download the app and sign in with a verification code sent to your email. No password to remember.</p></div>
+<div class="step"><b>2. Top up your wallet</b><p>Add any amount. Chats and build tasks are charged per actual usage — the more you use in a month, the lower your rate tier.</p></div>
+<div class="step"><b>3. Chat, or put it to work</b><p>Talk normally, or ask Kuro to make something. If your balance runs out mid-task, it stops and tells you — top up and say “continue”.</p></div>
+</div>
+</section>
+
+<section class="wrap">
+<h2>Fair pricing</h2>
+<p class="sub">No monthly fee and no spending cap tricks. You pay per use, at a clear markup over the real model cost, and your balance can never go below zero. Prefer your own API key? Bring it — your own-key chats are never charged to the wallet.</p>
+<div class="center"><a class="btn" href="Kuro.apk" download>Get the app</a></div>
+</section>
+
+<section class="wrap">
+<h2>Questions</h2>
+<div class="faq">
+<details><summary>Is Kuro free?</summary><p>The app is free to download and install. Platform chats and tasks are billed per actual usage from your prepaid wallet. If you connect your own model API key, those chats are billed by your provider, not by Kuro.</p></details>
+<details><summary>What Android version do I need?</summary><p>Android 7.0 (Nougat) or later. When installing the downloaded file, your phone may ask you to allow installs from your browser — that is normal for direct downloads.</p></details>
+<details><summary>Can Kuro really build apps?</summary><p>Yes. Build tasks run on Kuro's workspace: you see each step live, you can add instructions while it works, and you receive one finished, installable file at the end.</p></details>
+<details><summary>How do I delete my account?</summary><p>In the app: Settings → Account → Delete Account. You can also use the <a href="delete-account.html">account deletion page</a>.</p></details>
+<details><summary>Who do I contact for help?</summary><p>Use Help &amp; Feedback inside the app, or email <a href="mailto:xyxyxyxy639@gmail.com">xyxyxyxy639@gmail.com</a>.</p></details>
+</div>
+</section>
+
+<footer>
 <nav>
 <a href="privacy.html">Privacy Policy</a>
 <a href="delete-account.html">Delete Account</a>
 </nav>
-</main>
-<footer>Content generated by AI. Please verify important information and use the service lawfully.</footer>
+<div>Content generated by AI. Please verify important information and use the service lawfully.</div>
+</footer>
 </body>
 </html>
