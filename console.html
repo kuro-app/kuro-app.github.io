@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark light">
+<title>Kuro 主人控制台</title>
+<link rel="icon" href="icon.png">
+<style>
+/* ============ Kuro 主人控制台 ============
+   视觉三原则（主人定案）：高级、科技感、干净——以干净优先。
+   深空黑底 + 落星（与官网首页同款语言）；科技感靠细网格、辉光与
+   等宽数字这些光影线条，不靠动画堆砌；留白足、装饰克制。 */
+:root{
+  --bg:#04060c; --bg2:#080d1a;
+  --card:rgba(15,21,38,.58); --card-border:rgba(141,172,255,.16);
+  --card-glow:0 18px 50px rgba(0,0,0,.5), 0 0 0 1px rgba(141,172,255,.05), 0 0 24px rgba(80,130,255,.05);
+  --text:#e9edf6; --muted:#8b94a9; --faint:#5d6780;
+  --accent:#4f8cff; --accent-deep:#2f6bff;
+  --accent-glow:0 6px 24px rgba(64,120,255,.45), 0 0 12px rgba(64,120,255,.35);
+  --ok:#37d99a; --bad:#ff7070; --warn:#ffb84f;
+  --input-bg:rgba(255,255,255,.045); --input-border:rgba(141,172,255,.22);
+  --row-border:rgba(141,172,255,.1);
+  --star:#ffffff; --star-op:.95;
+  --grid:rgba(120,160,255,.05);
+  --mono:ui-monospace,'SF Mono',SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace;
+}
+@media (prefers-color-scheme: light){
+  :root{
+    --bg:#eceff6; --bg2:#e2e8f4;
+    --card:rgba(255,255,255,.78); --card-border:rgba(23,48,110,.14);
+    --card-glow:0 18px 44px rgba(31,52,110,.12), 0 0 0 1px rgba(23,48,110,.04);
+    --text:#131a29; --muted:#5b6579; --faint:#8b94a9;
+    --accent-glow:0 6px 20px rgba(64,120,255,.3);
+    --input-bg:rgba(255,255,255,.75); --input-border:rgba(23,48,110,.22);
+    --row-border:rgba(23,48,110,.09);
+    --star:#3a5a94; --star-op:.5;
+    --grid:rgba(35,70,150,.055);
+  }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0; min-height:100vh; color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif;
+  background:
+    radial-gradient(1100px 520px at 50% -8%, rgba(64,110,255,.14), transparent 62%),
+    radial-gradient(800px 480px at 88% 108%, rgba(64,110,255,.07), transparent 60%),
+    linear-gradient(180deg, var(--bg2), var(--bg) 340px);
+  background-color:var(--bg);
+}
+/* HUD 细网格：只做轻点缀，径向渐隐，不铺满 */
+body::before{
+  content:""; position:fixed; inset:0; z-index:0; pointer-events:none;
+  background-image:
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size:44px 44px;
+  -webkit-mask-image:radial-gradient(ellipse 90% 62% at 50% 0%, #000 30%, transparent 78%);
+          mask-image:radial-gradient(ellipse 90% 62% at 50% 0%, #000 30%, transparent 78%);
+}
+/* 落星（与官网首页同款：四角星 clip-path + fall 关键帧） */
+.stars{position:fixed; inset:0; overflow:hidden; pointer-events:none; z-index:0}
+.stars .st{
+  position:absolute; top:0; background:var(--star); opacity:0;
+  clip-path:polygon(50% 0%,63% 37%,100% 50%,63% 63%,50% 100%,37% 63%,0% 50%,37% 37%);
+  animation-name:fall; animation-timing-function:linear; animation-iteration-count:infinite;
+}
+@keyframes fall{
+  0%{transform:translate3d(0,-6vh,0) rotate(0deg); opacity:0}
+  7%{opacity:var(--star-op)}
+  50%{transform:translate3d(2.4vw,50vh,0) rotate(150deg)}
+  93%{opacity:var(--star-op)}
+  100%{transform:translate3d(-2vw,107vh,0) rotate(310deg); opacity:0}
+}
+body.paused .st, body.paused .hero-star, body.paused .brand-star{animation-play-state:paused}
+body.noanim .stars{display:none}
+body.noanim .hero-star, body.noanim .brand-star{animation:none}
+@keyframes breathe{
+  0%,100%{transform:scale(1); filter:drop-shadow(0 0 10px rgba(160,195,255,.45))}
+  50%{transform:scale(1.05); filter:drop-shadow(0 0 26px rgba(160,195,255,.8))}
+}
+@media (prefers-reduced-motion: reduce){
+  .stars{display:none}
+  .hero-star, .brand-star{animation:none}
+}
+
+.wrap{position:relative; z-index:1; max-width:560px; margin:0 auto; padding:26px 18px 56px}
+
+/* 顶栏 */
+.topbar{display:flex; align-items:center; gap:10px; padding:2px 2px 0}
+.brand-star{width:26px; height:26px; animation:breathe 4.6s ease-in-out infinite}
+.brand{font-size:19px; font-weight:700; letter-spacing:.04em; text-shadow:0 0 18px rgba(140,180,255,.45)}
+.topbar .sp{flex:1}
+.dot{width:8px; height:8px; border-radius:50%; background:var(--faint); display:inline-block; margin-right:7px; vertical-align:1px}
+.dot.on{background:var(--ok); box-shadow:0 0 10px var(--ok), 0 0 3px var(--ok)}
+.status{font-size:12.5px; color:var(--muted)}
+.btn-ghost{
+  appearance:none; border:1px solid var(--card-border); background:var(--card);
+  color:var(--text); font-size:13.5px; padding:8px 14px; border-radius:999px; cursor:pointer;
+  backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px);
+}
+.btn-ghost:active{transform:scale(.97)}
+
+/* 登录区 */
+.hero{text-align:center; padding:44px 0 6px}
+.hero-star{width:84px; height:84px; animation:breathe 4.6s ease-in-out infinite}
+.hero h1{margin:16px 0 6px; font-size:24px; font-weight:700; letter-spacing:.14em; text-shadow:0 0 24px rgba(140,180,255,.5)}
+.hero p{margin:0; color:var(--muted); font-size:13.5px; letter-spacing:.06em}
+
+/* 卡片：毛玻璃 + 微光描边 + 两角 HUD 小切角线（克制） */
+.card{
+  position:relative; margin-top:18px; padding:22px 20px;
+  background:var(--card); border:1px solid var(--card-border); border-radius:18px;
+  box-shadow:var(--card-glow);
+  backdrop-filter:blur(16px) saturate(150%); -webkit-backdrop-filter:blur(16px) saturate(150%);
+}
+.card::before, .card::after{
+  content:""; position:absolute; width:15px; height:15px; pointer-events:none; opacity:.55;
+}
+.card::before{top:-1px; left:-1px; border-top:1.5px solid var(--accent); border-left:1.5px solid var(--accent); border-top-left-radius:18px}
+.card::after{bottom:-1px; right:-1px; border-bottom:1.5px solid var(--accent); border-right:1.5px solid var(--accent); border-bottom-right-radius:18px}
+
+label{display:block; font-size:13px; color:var(--muted); margin:0 0 7px; letter-spacing:.05em}
+input[type=text], input[type=email], input[type=number]{
+  width:100%; padding:13px 14px; font-size:16px; color:var(--text);
+  background:var(--input-bg); border:1px solid var(--input-border); border-radius:12px; outline:none;
+}
+input:focus{border-color:var(--accent); box-shadow:0 0 0 3px rgba(79,140,255,.18), 0 0 14px rgba(79,140,255,.12)}
+input.mono{font-family:var(--mono); letter-spacing:.03em}
+.field{margin-bottom:16px}
+.field:last-child{margin-bottom:0}
+.hint{font-size:12.5px; color:var(--faint); margin-top:7px; line-height:1.55}
+.rowflex{display:flex; gap:10px}
+.rowflex>*{flex:1}
+.rowflex .narrow{flex:0 0 118px}
+
+.btn-blue{
+  appearance:none; border:0; width:100%; min-height:50px; cursor:pointer;
+  background:linear-gradient(180deg, #5b97ff, var(--accent-deep)); color:#fff;
+  font-size:16.5px; font-weight:600; letter-spacing:.12em; border-radius:999px;
+  box-shadow:var(--accent-glow);
+}
+.btn-blue:active{transform:scale(.985)}
+.btn-blue:disabled{opacity:.55; box-shadow:none}
+.btn-side{
+  appearance:none; border:1px solid var(--input-border); background:var(--input-bg);
+  color:var(--accent); font-size:14.5px; border-radius:12px; cursor:pointer; min-height:50px; padding:0 10px; white-space:nowrap;
+}
+.btn-side:disabled{color:var(--faint); border-color:var(--row-border)}
+
+/* 分区标题 */
+.sec-title{
+  display:flex; align-items:center; gap:10px;
+  margin:30px 2px 0; font-size:13px; font-weight:600; color:var(--muted); letter-spacing:.28em;
+}
+.sec-title::after{content:""; flex:1; height:1px; background:linear-gradient(90deg, var(--card-border), transparent)}
+.sec-title.big{justify-content:center; font-size:18px; color:var(--text); letter-spacing:.3em; margin-top:26px}
+.sec-title.big::after{display:none}
+
+/* 开关 */
+.switch-row{display:flex; align-items:center; gap:10px; margin-top:14px}
+.switch-row .lb{flex:1; font-size:14.5px}
+.switch-row .ds{font-size:12.5px; color:var(--faint)}
+.switch{position:relative; width:50px; height:29px; flex:0 0 50px; cursor:pointer}
+.switch input{position:absolute; opacity:0; width:100%; height:100%; margin:0; cursor:pointer}
+.switch i{
+  position:absolute; inset:0; border-radius:999px; background:var(--input-bg);
+  border:1px solid var(--input-border); transition:.2s; pointer-events:none;
+}
+.switch i::after{
+  content:""; position:absolute; top:2.5px; left:3px; width:22px; height:22px; border-radius:50%;
+  background:#aeb8cc; transition:.2s;
+}
+.switch input:checked + i{background:rgba(47,107,255,.35); border-color:var(--accent)}
+.switch input:checked + i::after{left:23px; background:#fff; box-shadow:0 0 10px rgba(120,170,255,.8)}
+
+/* 账单行 */
+.trow{
+  display:flex; justify-content:space-between; align-items:baseline; gap:14px;
+  padding:11px 0; border-bottom:1px solid var(--row-border); font-size:15px;
+}
+.trow:last-child{border-bottom:0}
+.trow .lb{color:var(--muted)}
+.trow .vl{font-family:var(--mono); font-weight:600; font-size:16px; text-shadow:0 0 14px rgba(140,180,255,.25)}
+.trow .vl.neg{color:var(--bad); text-shadow:none}
+
+/* 列表（反馈 / 故障） */
+.item{padding:13px 0; border-bottom:1px solid var(--row-border); cursor:pointer}
+.item:last-child{border-bottom:0}
+.item .hd{display:flex; gap:8px; align-items:baseline}
+.item .tp{font-weight:600; font-size:15px}
+.item .tm{margin-left:auto; font-size:12px; color:var(--faint); font-family:var(--mono); white-space:nowrap}
+.item .sm{font-size:13px; color:var(--muted); margin-top:3px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.item .full{display:none; margin-top:9px; font-size:14px; line-height:1.65; white-space:pre-wrap; word-break:break-word}
+.item.open .full{display:block}
+.item .full img{max-width:100%; border-radius:10px; margin-top:8px}
+.badge{
+  font-size:11px; padding:2.5px 8px; border-radius:999px; letter-spacing:.05em; white-space:nowrap;
+  border:1px solid var(--row-border); color:var(--muted);
+}
+.badge.ok{color:var(--ok); border-color:rgba(55,217,154,.4); box-shadow:0 0 8px rgba(55,217,154,.18) inset}
+.badge.bad{color:var(--bad); border-color:rgba(255,112,112,.4)}
+.badge.kind{color:var(--accent); border-color:rgba(79,140,255,.35)}
+.empty{padding:16px 0 6px; text-align:center; color:var(--faint); font-size:13.5px}
+.note-line{font-size:13px; color:var(--muted); line-height:1.6}
+.err{color:var(--bad); font-size:13.5px; min-height:20px; margin-top:10px; line-height:1.5}
+.foot{margin-top:38px; text-align:center; font-size:12px; color:var(--faint)}
+.foot button{appearance:none; background:none; border:0; color:var(--faint); font-size:12px; cursor:pointer; text-decoration:underline; text-underline-offset:3px}
+#toast{
+  position:fixed; left:50%; bottom:34px; transform:translateX(-50%) translateY(20px);
+  background:rgba(10,14,26,.92); color:#fff; font-size:14px; padding:11px 20px; border-radius:999px;
+  border:1px solid rgba(141,172,255,.35); box-shadow:0 10px 30px rgba(0,0,0,.45), 0 0 16px rgba(80,130,255,.25);
+  opacity:0; pointer-events:none; transition:.25s; z-index:50; max-width:86vw; text-align:center;
+}
+#toast.show{opacity:1; transform:translateX(-50%) translateY(0)}
+[hidden]{display:none !important}
+</style>
+</head>
+<body>
+<div class="stars" id="stars" aria-hidden="true"></div>
+
+<div class="wrap">
+  <div class="topbar">
+    <img class="brand-star" src="star.png" alt="">
+    <span class="brand" translate="no">Kuro</span>
+    <span class="sp"></span>
+    <span class="status"><span class="dot" id="statusDot"></span><span id="statusText">未登录</span></span>
+    <button class="btn-ghost" id="logoutBtn" hidden>退出登录</button>
+  </div>
+
+  <!-- ===== 登录 ===== -->
+  <div id="loginView">
+    <div class="hero">
+      <img class="hero-star" src="star.png" alt="Kuro">
+      <h1>主人控制台</h1>
+      <p>只有主人账号能进 · 邮箱验证码登录</p>
+    </div>
+    <div class="card">
+      <div class="field">
+        <label for="loginEmail">主人邮箱</label>
+        <input type="email" id="loginEmail" placeholder="输入你的邮箱" autocomplete="email">
+      </div>
+      <div class="field">
+        <label for="loginCode">邮箱验证码</label>
+        <div class="rowflex">
+          <input type="text" id="loginCode" class="mono" inputmode="numeric" placeholder="6 位验证码" autocomplete="one-time-code">
+          <button class="btn-side narrow" id="sendCodeBtn" style="flex-basis:118px">发送验证码</button>
+        </div>
+        <div class="hint">点发送后，去邮箱里看 6 位数字，10 分钟内有效。</div>
+      </div>
+      <button class="btn-blue" id="loginBtn">登 录</button>
+      <div class="err" id="loginErr"></div>
+    </div>
+  </div>
+
+  <!-- ===== 控制台 ===== -->
+  <div id="consoleView" hidden>
+
+    <div class="sec-title big">兑换码生成</div>
+    <div class="card">
+      <div class="field">
+        <label for="rdAmt">金额（元）</label>
+        <input type="text" id="rdAmt" class="mono" inputmode="decimal" placeholder="输入金额，点生成后这里会变成兑换码">
+        <div class="hint">生成好以后，点一下框里的码就能复制。</div>
+      </div>
+    </div>
+    <div style="margin-top:14px"><button class="btn-blue" id="rdGenBtn">生成兑换码</button></div>
+
+    <div class="sec-title">聊天倍率</div>
+    <div class="card">
+      <div class="field">
+        <input type="text" id="rateChat" class="mono" inputmode="decimal" aria-label="聊天倍率">
+        <div class="hint">成本乘它，就是用户付的钱。</div>
+      </div>
+      <div class="switch-row">
+        <div class="lb">自动分档<span class="ds"> · 开着时按用户每月花多少自动降倍率，下面的数是关掉时用的</span></div>
+        <label class="switch"><input type="checkbox" id="rateAuto"><i></i></label>
+      </div>
+    </div>
+
+    <div class="sec-title">工作倍率</div>
+    <div class="card">
+      <div class="field">
+        <input type="text" id="rateTask" class="mono" inputmode="decimal" aria-label="工作倍率">
+        <div class="hint">让 AI 做软件时用的倍率。</div>
+      </div>
+    </div>
+
+    <div style="margin-top:14px"><button class="btn-blue" id="saveBtn">保 存</button></div>
+
+    <div class="sec-title">账单</div>
+    <div class="card">
+      <div id="totalsBox"><div class="empty">正在加载…</div></div>
+      <div style="margin-top:12px"><button class="btn-side" id="totalsRefresh" style="width:100%">刷新账单</button></div>
+    </div>
+
+    <div class="sec-title">反馈问题</div>
+    <div class="card">
+      <div id="feedbackBox"><div class="empty">正在加载…</div></div>
+    </div>
+
+    <div class="sec-title">故障自报</div>
+    <div class="card">
+      <div class="note-line">软件自己记下来的故障，能自己扛过去的会标「已自动处理」；扛不过去、影响了用户使用的标「影响了使用」。这里只看，不用管。</div>
+      <div id="faultBox"><div class="empty">正在加载…</div></div>
+    </div>
+
+  </div>
+
+  <div class="foot">
+    <span translate="no">Kuro</span> 主人控制台 · 只有主人能进<br>
+    <button id="animToggle" type="button">关掉背景动画</button>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+'use strict';
+/* 服务器地址：换服务器时只改这一行。 */
+var API_BASE = 'https://effective-enigma-wv46g6g9xrrv3gwv6-8000.app.github.dev';
+var SESSION_KEY = 'kuroConsoleSession';
+var session = '';
+try { session = sessionStorage.getItem(SESSION_KEY) || ''; } catch (e) { session = ''; }
+
+function $(id) { return document.getElementById(id); }
+function esc(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+    return {'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c];
+  });
+}
+var toastTimer = 0;
+function toast(msg) {
+  var t = $('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function () { t.classList.remove('show'); }, 2200);
+}
+function fmtTime(ts) {
+  if (!ts) return '';
+  var d = new Date(ts * 1000), p = function (n) { return (n < 10 ? '0' : '') + n; };
+  return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
+}
+function yen(v) { return '¥' + Number(v || 0).toFixed(2); }
+
+function api(path, obj) {
+  var headers = {'Content-Type': 'application/json'};
+  if (session) headers['X-Console-Session'] = session;
+  return fetch(API_BASE + path, {method: 'POST', headers: headers, body: JSON.stringify(obj || {})})
+    .then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (j) { return {status: r.status, j: j}; });
+    });
+}
+function needLogin() {
+  session = '';
+  try { sessionStorage.removeItem(SESSION_KEY); } catch (e) {}
+  $('consoleView').hidden = true;
+  $('loginView').hidden = false;
+  $('logoutBtn').hidden = true;
+  $('statusDot').classList.remove('on');
+  $('statusText').textContent = '未登录';
+}
+
+/* ---------- 背景落星：数量按设备能力降级，标签页不可见时暂停 ---------- */
+(function buildStars() {
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reduce) return;
+  var n = 26;
+  if (window.innerWidth < 640 || (navigator.hardwareConcurrency || 8) <= 4) n = 14;
+  var box = $('stars'), html = '';
+  for (var i = 0; i < n; i++) {
+    var left = (Math.random() * 96 + 1).toFixed(1);
+    var size = Math.round(Math.random() * 6 + 4);
+    var dur = (Math.random() * 12 + 9.5).toFixed(1);
+    var delay = (-Math.random() * 22).toFixed(1);
+    html += '<i class="st" style="left:' + left + '%;width:' + size + 'px;height:' + size + 'px;animation-duration:' + dur + 's;animation-delay:' + delay + 's"></i>';
+  }
+  box.innerHTML = html;
+  document.addEventListener('visibilitychange', function () {
+    document.body.classList.toggle('paused', document.hidden);
+  });
+  var off = false;
+  try { off = localStorage.getItem('kuroConsoleAnim') === 'off'; } catch (e) {}
+  if (off) { document.body.classList.add('noanim'); $('animToggle').textContent = '打开背景动画'; }
+  $('animToggle').addEventListener('click', function () {
+    var isOff = document.body.classList.toggle('noanim');
+    this.textContent = isOff ? '打开背景动画' : '关掉背景动画';
+    try { localStorage.setItem('kuroConsoleAnim', isOff ? 'off' : 'on'); } catch (e) {}
+  });
+})();
+
+/* ---------- 登录 ---------- */
+var sendCountdown = 0, sendTimer = 0;
+$('sendCodeBtn').addEventListener('click', function () {
+  if (sendCountdown > 0) return;
+  var email = $('loginEmail').value.trim();
+  $('loginErr').textContent = '';
+  api('/console-login-send', {email: email}).then(function (r) {
+    toast(r.j.message || '已发送，请查收邮箱');
+    sendCountdown = 60;
+    var btn = $('sendCodeBtn');
+    btn.disabled = true;
+    btn.textContent = sendCountdown + ' 秒后再发';
+    clearInterval(sendTimer);
+    sendTimer = setInterval(function () {
+      sendCountdown -= 1;
+      if (sendCountdown <= 0) {
+        clearInterval(sendTimer);
+        btn.disabled = false;
+        btn.textContent = '发送验证码';
+      } else {
+        btn.textContent = sendCountdown + ' 秒后再发';
+      }
+    }, 1000);
+  }).catch(function () { $('loginErr').textContent = '网络连不上，请稍后再试'; });
+});
+
+$('loginBtn').addEventListener('click', function () {
+  var email = $('loginEmail').value.trim();
+  var code = $('loginCode').value.trim();
+  $('loginErr').textContent = '';
+  if (!email || !code) { $('loginErr').textContent = '邮箱和验证码都要填'; return; }
+  var btn = $('loginBtn');
+  btn.disabled = true;
+  api('/console-login', {email: email, code: code}).then(function (r) {
+    btn.disabled = false;
+    if (r.j && r.j.ok && r.j.session) {
+      session = r.j.session;
+      try { sessionStorage.setItem(SESSION_KEY, session); } catch (e) {}
+      showConsole();
+    } else {
+      $('loginErr').textContent = (r.j && r.j.message) || '邮箱或验证码不对';
+    }
+  }).catch(function () {
+    btn.disabled = false;
+    $('loginErr').textContent = '网络连不上，请稍后再试';
+  });
+});
+
+$('logoutBtn').addEventListener('click', function () {
+  api('/console-logout', {}).catch(function () {}).then(function () {
+    needLogin();
+    toast('已退出登录');
+  });
+});
+
+/* ---------- 控制台 ---------- */
+function showConsole() {
+  $('loginView').hidden = true;
+  $('consoleView').hidden = false;
+  $('logoutBtn').hidden = false;
+  $('statusDot').classList.add('on');
+  $('statusText').textContent = '已登录';
+  loadConfig();
+  loadTotals();
+  loadFeedback();
+  loadFaults();
+}
+function guarded(r) {
+  if (r.status === 403) { needLogin(); toast('登录已过期，请重新登录'); return true; }
+  return false;
+}
+
+function loadConfig() {
+  api('/console/config-get', {}).then(function (r) {
+    if (guarded(r)) return;
+    var j = r.j || {};
+    if (!j.ok) return;
+    if (j.rate_chat != null) $('rateChat').value = String(j.rate_chat);
+    if (j.rate_task != null) $('rateTask').value = String(j.rate_task);
+    $('rateAuto').checked = !!Number(j.rate_auto);
+  }).catch(function () {});
+}
+
+$('saveBtn').addEventListener('click', function () {
+  var patch = {};
+  var num = function (id, key) {
+    var v = $(id).value.trim();
+    if (v !== '') patch[key] = Number(v);
+  };
+  num('rateChat', 'rate_chat');
+  num('rateTask', 'rate_task');
+  patch.rate_auto = $('rateAuto').checked ? 1 : 0;
+  var btn = $('saveBtn');
+  btn.disabled = true;
+  api('/console/config-set', {patch: patch}).then(function (r) {
+    btn.disabled = false;
+    if (guarded(r)) return;
+    if (r.j && r.j.ok) { toast('已保存'); loadConfig(); }
+    else toast((r.j && r.j.message) || '保存失败');
+  }).catch(function () { btn.disabled = false; toast('网络异常'); });
+});
+
+/* 兑换码：生成后码替换进金额框，点框复制 */
+var rdCode = '';
+$('rdGenBtn').addEventListener('click', function () {
+  var amt = Number($('rdAmt').value || 0);
+  if (!amt || amt <= 0) { toast('先填金额'); return; }
+  var btn = $('rdGenBtn');
+  btn.disabled = true;
+  api('/console/redeem-gen', {amount: amt}).then(function (r) {
+    btn.disabled = false;
+    if (guarded(r)) return;
+    if (r.j && r.j.ok && r.j.codes && r.j.codes.length) {
+      rdCode = String(r.j.codes[0]);
+      $('rdAmt').value = rdCode;
+      toast('生成好了，点框里的码复制');
+    } else {
+      toast((r.j && r.j.message) || '生成失败');
+    }
+  }).catch(function () { btn.disabled = false; toast('网络异常'); });
+});
+$('rdAmt').addEventListener('click', function () {
+  if (rdCode && this.value === rdCode) {
+    var done = function () { toast('已复制'); };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(rdCode).then(done).catch(function () {});
+    } else {
+      this.select();
+      try { document.execCommand('copy'); done(); } catch (e) {}
+    }
+  }
+});
+$('rdAmt').addEventListener('input', function () {
+  if (rdCode && this.value !== rdCode) rdCode = '';
+});
+
+/* 账单：八行大白话，与 App 控制台同款 */
+function loadTotals() {
+  api('/console/owner-totals', {}).then(function (r) {
+    if (guarded(r)) return;
+    var j = r.j || {}, box = $('totalsBox');
+    if (!j.ok) { box.innerHTML = '<div class="empty">加载失败，点下面刷新再试</div>'; return; }
+    var row = function (lb, v, neg) {
+      return '<div class="trow"><span class="lb">' + lb + '</span><span class="vl' + (neg ? ' neg' : '') + '">' + v + '</span></div>';
+    };
+    box.innerHTML =
+      row('总充值', yen(j.total_topup)) +
+      row('总赠送', yen(Number(j.total_bonus || 0) + Number(j.total_reward || 0))) +
+      row('用户总消费', yen(j.total_charged)) +
+      row('总成本', yen(j.total_cost)) +
+      row('其中现金成本', yen(j.cash_cost)) +
+      row('毛利', yen(j.gross_profit), Number(j.gross_profit || 0) < 0) +
+      row('用户钱包总余额', yen(j.wallets_total)) +
+      row('用户数', String(j.users || 0) + ' 人');
+  }).catch(function () {
+    $('totalsBox').innerHTML = '<div class="empty">加载失败，点下面刷新再试</div>';
+  });
+}
+$('totalsRefresh').addEventListener('click', loadTotals);
+
+/* 反馈：列表点开看全文 */
+function loadFeedback() {
+  api('/console/feedback-list', {}).then(function (r) {
+    if (guarded(r)) return;
+    var j = r.j || {}, box = $('feedbackBox');
+    if (!j.ok || !j.items) { box.innerHTML = '<div class="empty">加载失败</div>'; return; }
+    if (!j.items.length) { box.innerHTML = '<div class="empty">还没有用户反馈</div>'; return; }
+    box.innerHTML = j.items.map(function (it) {
+      var who = esc(it.name || '没留名') + ' · ' + esc(it.email || it.account || '');
+      var full = '联系方式：' + who + '\n账号：' + esc(it.account || '') + '\n\n' + esc(it.text || '');
+      var img = it.image ? '<img src="' + esc(it.image) + '" alt="反馈附图">' : '';
+      return '<div class="item"><div class="hd"><span class="tp">' + esc(it.topic || '反馈') + '</span>' +
+        '<span class="tm">' + fmtTime(it.ts) + '</span></div>' +
+        '<div class="sm">' + who + ' — ' + esc(it.text || '') + '</div>' +
+        '<div class="full">' + full + img + '</div></div>';
+    }).join('');
+    Array.prototype.forEach.call(box.querySelectorAll('.item'), function (el) {
+      el.addEventListener('click', function () { el.classList.toggle('open'); });
+    });
+  }).catch(function () {
+    $('feedbackBox').innerHTML = '<div class="empty">加载失败</div>';
+  });
+}
+
+/* 故障自报：只看不动 */
+var KIND_LABEL = {upstream: '上游服务', db: '数据库', io: '文件系统', task: '干活任务'};
+function loadFaults() {
+  api('/console/fault-list', {}).then(function (r) {
+    if (guarded(r)) return;
+    var j = r.j || {}, box = $('faultBox');
+    if (!j.ok || !j.items) { box.innerHTML = '<div class="empty">加载失败</div>'; return; }
+    if (!j.items.length) { box.innerHTML = '<div class="empty">最近没有故障记录</div>'; return; }
+    box.innerHTML = j.items.map(function (it) {
+      var kind = KIND_LABEL[it.kind] || it.kind || '其他';
+      var badge = it.handled
+        ? '<span class="badge ok">已自动处理</span>'
+        : '<span class="badge bad">影响了使用</span>';
+      return '<div class="item"><div class="hd"><span class="badge kind">' + esc(kind) + '</span>' + badge +
+        '<span class="tm">' + fmtTime(it.ts) + '</span></div>' +
+        '<div class="sm" style="white-space:normal">' + esc(it.detail || '') + '</div></div>';
+    }).join('');
+  }).catch(function () {
+    $('faultBox').innerHTML = '<div class="empty">加载失败</div>';
+  });
+}
+
+/* 已有会话就直接进控制台（会话过期会自动退回登录） */
+if (session) showConsole();
+</script>
+</body>
+</html>
