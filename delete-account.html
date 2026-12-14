@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
-<head><script>(function(){try{var t=new URLSearchParams(location.search).get('theme');if(t==='dark'||t==='light'){document.documentElement.setAttribute('data-theme',t);}}catch(e){}})();</script>
+<head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Delete Your Account — Kuro</title>
@@ -9,17 +9,19 @@ body{font-family:-apple-system,"Segoe UI",Roboto,"Noto Sans",sans-serif;max-widt
 h1{font-size:26px}h2{font-size:19px;margin-top:32px}a{color:#0b57d0}
 
 body{background:#fff}
-@media (prefers-color-scheme: dark){body{background:#121212;color:#e8e8e8}td,th{border-color:#444}a{color:#8ab4f8}}html[data-theme="dark"] body{background:#121212;color:#e8e8e8}html[data-theme="dark"] a{color:#8ab4f8}html[data-theme="light"] body{background:#ffffff;color:#1a1a1a}
-</style>
+@media (prefers-color-scheme: dark){body{background:#121212;color:#e8e8e8}td,th{border-color:#444}a{color:#8ab4f8}}
+</style><script>/* fix44: the app passes ?theme=light|dark so the page follows the APP's appearance setting, not the phone OS colour scheme. */(function(){try{var t=new URLSearchParams(location.search).get('theme');if(t!=='dark'&&t!=='light')return;document.documentElement.style.colorScheme=t;var s=document.createElement('style');s.textContent=(t==='dark')?'body{background:#121212!important;color:#e8e8e8!important}td,th{border-color:#444!important}a{color:#8ab4f8!important}':'body{background:#fff!important;color:#1a1a1a!important}td,th{border-color:#ccc!important}a{color:#0b57d0!important}';document.head.appendChild(s);}catch(e){}})();</script>
 </head>
 <body>
 <h1>Delete Your Kuro Account</h1>
 <p>You can delete your Kuro account and the data linked to it at any time. Deletion is permanent and cannot be undone.</p>
 <h2>Option 1 — In the app (fastest)</h2>
-<p>Open Kuro and go to <strong>Settings → Account → Delete Account</strong>, then confirm with the verification code sent to your account email.</p>
+<p>Open Kuro and go to <strong>Settings → Account management → Delete account</strong>, then confirm in the dialog. Deletion is permanent and cannot be undone, so request any refund of unused purchased balance before or together with deletion (see the <a href="privacy.html">Privacy Policy</a>).</p>
 <h2>Option 2 — By email</h2>
 <p>If you cannot use the in-app path, send an email from your account email address to <a href="mailto:xyxyxyxy639@gmail.com">xyxyxyxy639@gmail.com</a> with the subject “Delete my account”. We will verify the request and complete the deletion.</p>
 <h2>What gets deleted</h2>
-<p>Your account, chats, tasks, and uploaded content are deleted or anonymised within 30 days after closure, and removed from backups within 90 days. Wallet ledger and transaction records are kept for up to 7 years where the law requires it (accounting, tax, fraud prevention), in minimised form. Bonus or promotional credit is cancelled on deletion. If you have unused purchased balance, ask for any refund before or together with deletion, as described in the <a href="privacy.html">Privacy Policy</a>.</p>
+<p>The app clears conversations, memory and account settings on that device, and our server deletes your account-linked records: synced conversations, memory, diary summaries, reminders, goals, records, knowledge-base documents, task/workspace data, uploaded content, and connected-device data. Copies in backups are overwritten in the ordinary backup rotation, which we aim to complete within 90 days.</p>
+<p>Deletion cannot remove everything: wallet ledger and transaction records are kept for up to 7 years where the law requires it (accounting, tax, fraud prevention); cryptocurrency transactions remain permanently on the public blockchain; copies already processed by third-party providers (for example model, search, payment or email providers) are subject to those providers' retention; short cached answers not linked to your account expire within 7 days; and data remaining on your device — such as BYOK API keys and some settings — must be removed by you (remove keys in the app, clear app data or uninstall, and revoke BYOK keys at the provider). Bonus or promotional credit is cancelled on deletion.</p>
+<p style='color:#666;font-size:13px'>Last updated: December 15, 2026</p>
 </body>
 </html>
